@@ -3,16 +3,6 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-function walk(dir) {
-  let count = 0;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) count += walk(full);
-    else if (entry.name.endsWith('.js')) count++;
-  }
-  return count;
-}
-
 const root = path.join(__dirname, '..', 'src');
 const files = [];
 (function collect(dir) {
