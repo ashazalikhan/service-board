@@ -6,7 +6,7 @@ When a product breaks, thousands of customers hit refresh and assume it is their
 
 **Live demo:** https://service-board-swart.vercel.app/
 
-(docs/screenshots/01-operational.png)
+![The status board showing all three services operational](docs/screenshots/01-operational.png)
 
 ## Try it out yourself
 
@@ -20,8 +20,7 @@ When a product breaks, thousands of customers hit refresh and assume it is their
 
 Step 4 is what the product exists for:
 
-(docs/screenshots/02-outage.png)
-````
+![The board during a critical incident, showing MAJOR OUTAGE, a red service, and an open incident with a note](docs/screenshots/02-outage.png)
 ## What it is, and what it is not
 
 It does not detect outages. Nothing in this codebase probes a service or watches a metric.
@@ -198,11 +197,11 @@ I would rather state that split accurately than claim a tool did work it did not
 
 **3. API validation tests**
 
-*How it helped:* Code0 read the existing routes and generated a test file covering the validation paths: non string queries, missing required fields, empty notes, and unknown routes.
+*How it helped:* Code0 read `routes/incidents.js` first, then generated a test file covering every validation path: a missing or non-string `service` query, missing title, severity or service on create, a non-string service reference, empty and whitespace-only notes, and an unknown route. It also covered the happy paths, so the suite could not pass by simply rejecting everything.
 
-*What I independently verified:* I read every assertion against the route it was testing rather than trusting that a passing suite meant correct coverage, and I checked the tests used the same in memory MongoDB setup as the existing suite so they could not pass against a different database.
+*What I independently verified:* Code0's first two drafts were wrong. It assumed a service would already exist, then that `slug` could be passed to `POST /api/services`, when the model generates the slug itself. It found both by reading the route and the model and rewriting. I then read the final file line by line against the routes, confirming every assertion tests behaviour that is actually implemented, and that Code0 changed no route files, which was the instruction. Finally I ran the suite myself: 23 tests, all passing.
 
-*Outcome:* the validation paths are covered by tests rather than being an untested claim in this document.
+*Outcome:* the validation paths are covered by tests rather than being an untested claim in this document. The suite went from 10 tests to 23.
 
 ## Known limitations
 - **No detection.** Nothing monitors a service. Incidents arrive from a human or from an external monitor calling the API.
