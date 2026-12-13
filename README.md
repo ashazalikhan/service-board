@@ -15,9 +15,6 @@ When a product breaks, thousands of customers hit refresh and assume it is their
 3. Under **OPEN INCIDENT**, enter a title, set severity to **critical**, and submit.
 4. The headline changes to MAJOR OUTAGE, the service turns red, and uptime drops.
 5. Add a note to the incident. It appears on the card with its timestamp.
-
-![Payments API incident history with an open critical incident, a posted note, and resolve controls](docs/screenshots/04-incident-detail.png)
-
 6. Hit **RESOLVE**. The service returns to operational and the headline clears.
 7. Refresh. Everything you did is still there, because it is in MongoDB, not in memory.
 
