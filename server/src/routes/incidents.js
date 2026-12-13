@@ -34,6 +34,9 @@ router.post(
     if (!serviceRef) {
       throw httpError(400, 'service is required');
     }
+    if (typeof serviceRef !== 'string') {
+      throw httpError(400, 'service must be a string');
+    }
 
     const service = await findServiceBySlugOrId(serviceRef);
     if (!service) {
@@ -59,6 +62,9 @@ router.get(
     if (!serviceSlug) {
       throw httpError(400, 'service query parameter is required');
     }
+    if (typeof serviceSlug !== 'string') {
+      throw httpError(400, 'service must be a string');
+    }
     const service = await Service.findOne({ slug: serviceSlug });
     if (!service) {
       throw httpError(404, 'Service not found');
@@ -66,7 +72,31 @@ router.get(
     const incidents = await Incident.find({ service: service._id })
       .sort({ createdAt: -1 })
       .lean();
-    res.json({ incidents });
+
+    const incidentIds = incidents.map((incident) => incident._id);
+    const updates = await IncidentUpdate.find({ incident: { $in: incidentIds } })
+      .sort({ createdAt: 1 })
+      .lean();
+
+    const updatesByIncident = new Map();
+    for (const update of updates) {
+      const key = String(update.incident);
+      if (!updatesByIncident.has(key)) {
+        updatesByIncident.set(key, []);
+      }
+      updatesByIncident.get(key).push({
+        note: update.note,
+        createdAt: update.createdAt,
+        author: update.author,
+      });
+    }
+
+    const incidentsPayload = incidents.map((incident) => ({
+      ...incident,
+      updates: updatesByIncident.get(String(incident._id)) || [],
+    }));
+
+    res.json({ incidents: incidentsPayload });
   })
 );
 

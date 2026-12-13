@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const { Service, Incident, IncidentUpdate } = require('../models');
 const { serviceHealth } = require('../domain/health');
+const { buildDailyMetrics } = require('../domain/dailyMetrics');
 const asyncHandler = require('../util/asyncHandler');
 
 function servicePublicFields(service, color) {
@@ -56,38 +57,37 @@ router.get(
       if (!updatesByIncident.has(key)) {
         updatesByIncident.set(key, []);
       }
-      updatesByIncident.get(key).push({ note: update.note });
+      updatesByIncident.get(key).push({
+        note: update.note,
+        createdAt: update.createdAt,
+        author: update.author,
+      });
     }
 
     const serviceById = new Map(services.map((s) => [String(s._id), s]));
 
     const incidentsPayload = recentIncidents.map((incident) => {
       const service = serviceById.get(String(incident.service));
-      const base = service
-        ? {
-            _id: service._id,
-            name: service.name,
-            slug: service.slug,
-            description: service.description,
-          }
-        : {
-            name: incident.serviceName,
-            slug: null,
-            description: '',
-          };
 
       return {
-        ...base,
+        _id: incident._id,
+        serviceId: service ? service._id : incident.service,
+        serviceName: service ? service.name : incident.serviceName,
         title: incident.title,
         severity: incident.severity,
         status: incident.status,
+        createdAt: incident.createdAt,
+        resolvedAt: incident.resolvedAt,
         updates: updatesByIncident.get(String(incident._id)) || [],
       };
     });
 
+    const metrics = buildDailyMetrics(allIncidents);
+
     res.json({
       services: servicesPayload,
       incidents: incidentsPayload,
+      metrics,
     });
   })
 );
