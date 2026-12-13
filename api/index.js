@@ -12,6 +12,8 @@ module.exports = async (req, res) => {
     await global.__mongoConnection;
     return app(req, res);
   } catch {
-    res.status(500).json({ error: 'Database connection failed' });
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ error: 'Database connection failed' }));
   }
 };
