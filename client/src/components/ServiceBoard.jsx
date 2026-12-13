@@ -364,7 +364,7 @@ function describeBoard({
       line1: 'Api is',
       line2: 'Down',
       sub1: error,
-      sub2: 'The page stays up. Retry once the server on port 3001 is running.',
+      sub2: 'The page stays up. Hit Retry when the API is reachable again.',
     };
   }
   if (hasBoard && serviceCount === 0) {
