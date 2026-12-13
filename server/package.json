@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "build": "node scripts/build.js"
+    "build": "node scripts/build.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test test/**/*.test.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
@@ -16,5 +18,9 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.4",
+    "supertest": "^7.0.0"
   }
 }

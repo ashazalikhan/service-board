@@ -7,7 +7,7 @@ const app = express();
 
 app.use(express.json());
 
-// Health check (required by Phase 1 scope)
+// API routes (health, services, incidents, board)
 app.use('/api', routes);
 
 // Everything else is undefined → 404 via error handler
