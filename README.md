@@ -204,3 +204,5 @@ This project used two AI tools and they did different jobs.
 
 *Outcome:* the validation paths are covered by tests rather than being an untested claim in this document. The suite went from 10 tests to 23.
 
+## Demo Limits
+Incidents arrive from a human or from an external monitor calling the API, it reads ambiguously next to an operational service and should either be labelled or changed to open only, the client derives operational, degraded or critical from the incident history itself, so the colour field the board returns per service is unused and should be removed or made authoritative, an unresolved incident counts as downtime through midnight, which slightly overstates an incident that opens late in the day , the Vercel function is subject to cold starts and the Atlas cluster is shared free tier.
