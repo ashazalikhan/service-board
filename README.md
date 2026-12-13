@@ -20,7 +20,8 @@ When a product breaks, thousands of customers hit refresh and assume it is their
 
 Step 4 is what the product exists for:
 
-![The board during a critical incident, showing MAJOR OUTAGE, a red service, and an open incident with a note](docs/screenshots/02-outage.png)
+(docs/screenshots/02-outage.png)
+
 ## What it is, and what it is not
 
 It does not detect outages. Nothing in this codebase probes a service or watches a metric.
@@ -175,7 +176,7 @@ This project used two AI tools and they did different jobs.
 
 **Cursor** handled the rest: the status board UI, the metrics work, the payload fixes and the Vercel wiring. Inside Cursor I used a stronger model for the design heavy UI and a cheaper one for mechanical edits such as counting fixes and string changes.
 
-I would rather state that split accurately than claim a tool did work it did not do, because the commit history is right there.
+
 
 ### Code0 activities
 
@@ -203,11 +204,3 @@ I would rather state that split accurately than claim a tool did work it did not
 
 *Outcome:* the validation paths are covered by tests rather than being an untested claim in this document. The suite went from 10 tests to 23.
 
-## Known limitations
-- **No detection.** Nothing monitors a service. Incidents arrive from a human or from an external monitor calling the API.
-- **No authentication.** Anyone who can reach the API can open or resolve an incident. `createdBy` is read from an `X-User` header as a placeholder for real auth. A production status page would restrict writes to staff.
-- **The bracketed number next to each service is its total incident count, not its open count.** It reads ambiguously next to an operational service and should either be labelled or changed to open only.
-- **`domain/health.js` returns only red or green, but the client shows three states.** The client derives operational, degraded or critical from the incident history itself, so the colour field the board returns per service is unused and should be removed or made authoritative.
-- **No pagination.** `/api/incidents?service=` returns a service's full history, and the board caps recent incidents at ten.
-- **Uptime counts the remainder of today.** An unresolved incident counts as downtime through midnight, which slightly overstates an incident that opens late in the day.
-- **Free tier hosting.** The Vercel function is subject to cold starts and the Atlas cluster is shared free tier.
