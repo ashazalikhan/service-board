@@ -8,6 +8,7 @@ import {
 } from '../api';
 import { countOpen, formatUptime, levelFromIncidents } from '../metrics';
 import DayStrip from './DayStrip';
+import GuideOverlay from './GuideOverlay';
 import IncidentPanel from './IncidentPanel';
 
 const STATUS_LABEL = {
@@ -39,9 +40,14 @@ export default function ServiceBoard() {
   const [panelIncidents, setPanelIncidents] = useState([]);
   const [panelLoading, setPanelLoading] = useState(false);
   const [panelError, setPanelError] = useState('');
+  const [guideStep, setGuideStep] = useState(0);
+  const [guidePick, setGuidePick] = useState(0);
   const requestGen = useRef(0);
   const panelGen = useRef(0);
   const selectedSlugRef = useRef('');
+  const guidePickBaseline = useRef(null);
+  const guideOpenBaseline = useRef(null);
+  const guideSawOpen = useRef(false);
 
   const loadHistories = useCallback(async (services, gen, { quiet = false } = {}) => {
     if (!quiet) {
@@ -95,6 +101,54 @@ export default function ServiceBoard() {
   useEffect(() => {
     loadBoard();
   }, [loadBoard]);
+
+  useEffect(() => {
+    if (guideStep !== 1) {
+      guidePickBaseline.current = null;
+      return;
+    }
+    if (guidePickBaseline.current == null) {
+      guidePickBaseline.current = guidePick;
+    }
+    if (selectedSlug && guidePick !== guidePickBaseline.current) {
+      setGuideStep(2);
+    }
+  }, [guideStep, guidePick, selectedSlug]);
+
+  useEffect(() => {
+    if (guideStep !== 2) {
+      guideOpenBaseline.current = null;
+      return;
+    }
+    if (panelLoading) return;
+    if (guideOpenBaseline.current == null) {
+      guideOpenBaseline.current = new Set(
+        panelIncidents
+          .filter((incident) => incident.status !== 'resolved')
+          .map((incident) => incident._id),
+      );
+      return;
+    }
+    const opened = panelIncidents.some(
+      (incident) =>
+        incident.status !== 'resolved' && !guideOpenBaseline.current.has(incident._id),
+    );
+    if (opened) setGuideStep(3);
+  }, [guideStep, panelLoading, panelIncidents]);
+
+  useEffect(() => {
+    if (guideStep !== 3) {
+      guideSawOpen.current = false;
+      return;
+    }
+    if (panelLoading) return;
+    const open = panelIncidents.filter((incident) => incident.status !== 'resolved').length;
+    if (open > 0) {
+      guideSawOpen.current = true;
+      return;
+    }
+    if (guideSawOpen.current) setGuideStep(0);
+  }, [guideStep, panelLoading, panelIncidents]);
 
   const services = board?.services ?? [];
   const selected = services.find((service) => service.slug === selectedSlug) || null;
@@ -178,6 +232,7 @@ export default function ServiceBoard() {
     const gen = panelGen.current + 1;
     panelGen.current = gen;
     setSelectedSlug(service.slug);
+    if (guideStep === 1) setGuidePick((current) => current + 1);
     setPanelLoading(true);
     setPanelError('');
     setPanelIncidents([]);
@@ -223,8 +278,17 @@ export default function ServiceBoard() {
       <section className="frame">
         <header className="topbar">
           <span>[ System status</span>
-          <span>Status.v1.0 ]</span>
+          <span className="topbar-end">
+            {guideStep === 0 ? (
+              <button type="button" className="demo-launch" onClick={() => setGuideStep(1)}>
+                [ Try this demo ]
+              </button>
+            ) : null}
+            <span>Status.v1.0 ]</span>
+          </span>
         </header>
+
+        <p className="intro">A demo status page for a fictional API platform. Click a service to see its incidents, or open a new one below to see the board react.</p>
 
         <div className="hero">
           <h1 className="pixel">
@@ -263,7 +327,7 @@ export default function ServiceBoard() {
             {services.length === 0 ? (
               <p className="sub">No services reported.</p>
             ) : (
-              <div className="services">
+              <div className="services" data-guide="services">
                 {services.map((service) => {
                   const level = levelFor(service);
                   return (
@@ -336,6 +400,7 @@ export default function ServiceBoard() {
           </button>
         ) : null}
       </section>
+      <GuideOverlay step={guideStep} onDismiss={() => setGuideStep(0)} />
     </main>
   );
 }

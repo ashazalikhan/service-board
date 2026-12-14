@@ -109,7 +109,11 @@ export default function IncidentPanel({
       ) : null}
 
       {ordered.map((incident) => (
-        <article className="incident" key={incident._id}>
+        <article
+          className="incident"
+          key={incident._id}
+          data-guide={incident.status !== 'resolved' ? 'incident-card' : undefined}
+        >
           <h3>{incident.title}</h3>
           <p className="incident-meta">
             <span className={`meta-severity state-${severityClass(incident.severity)}`}>
@@ -171,7 +175,7 @@ export default function IncidentPanel({
         </article>
       ))}
 
-      <form className="open-form" onSubmit={submitIncident}>
+      <form className="open-form" data-guide="incident-form" onSubmit={submitIncident}>
         <p className="panel-label">Open incident</p>
         <label className="field">
           <span>Title</span>
